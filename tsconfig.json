@@ -31,7 +31,7 @@
     "**/*.mts",
     "**/*.ts",
     "**/*.tsx"
-  ],
+, "components/Carousel.tsx"  ],
   "exclude": [
     "node_modules"
   ]

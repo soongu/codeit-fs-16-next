@@ -1,12 +1,10 @@
 // ~/instagram-next/components/FeedItemCaption.tsx
 import styles from "./FeedItem.module.scss";
 import { timeAgo } from "../utils/timeAgo.js";
-import HashtagText from "./HashtagText.jsx";
+import HashtagText from "./HashtagText.tsx";
+import type { Post } from '@/types/post.ts';
 
-interface FeedItemCaptionProps {
-  content: string;
-  createdAt: string;
-}
+type FeedItemCaptionProps = Pick<Post, 'content' | 'createdAt'>;
 
 const FeedItemCaption = ({ content, createdAt }: FeedItemCaptionProps) => {
   return (

@@ -18,3 +18,12 @@ GET http://localhost:3001/api/v2/members/search?keyword=mi
 
 ### 검색어 없이
 GET http://localhost:3001/api/v2/members/search
+
+
+### 글 없이 사진만 올리기
+POST http://localhost:3001/api/v2/posts
+Content-Type: application/json
+
+{
+  "imageUrls": ["https://picsum.photos/seed/p408/600/600"]
+}

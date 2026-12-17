@@ -6,7 +6,7 @@ import styles from "./CreateFeedModal.module.scss";
 import CreateFeedDiscard from "./CreateFeedDiscard.jsx";
 import CreateFeedHeader from "./CreateFeedHeader.jsx";
 import CreateFeedUpload from "./CreateFeedUpload.jsx";
-import CreateFeedWrite from "./CreateFeedWrite.jsx";
+import CreateFeedWrite from "./CreateFeedWrite.tsx";
 import { postApi, uploadApi, ApiError } from "@/services/api.js";
 import { useUiStore } from "@/stores/useUiStore.js";
 

@@ -1,4 +1,4 @@
-// ~/instagram-next/components/Carousel.jsx
+// ~/instagram-next/components/Carousel.tsx
 "use client";
 
 import { useState } from "react";
@@ -6,12 +6,24 @@ import Image from "next/image";
 import { FaChevronLeft, FaChevronRight, FaHeart } from "react-icons/fa6";
 import styles from "./Carousel.module.scss";
 
-const Carousel = ({ imageUrls, alt, isFirst, onImageDoubleClick }) => {
+interface CarouselProps {
+  imageUrls: string[];
+  alt: string;
+  isFirst?: boolean;
+  onImageDoubleClick?: () => void;
+}
+
+const Carousel = ({
+  imageUrls,
+  alt,
+  isFirst,
+  onImageDoubleClick,
+}: CarouselProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showHeart, setShowHeart] = useState(false);
 
   // 첫 장보다 앞이나 마지막 장보다 뒤로는 가지 않는다.
-  const goToSlide = (index) => {
+  const goToSlide = (index: number) => {
     if (index < 0 || index >= imageUrls.length) return;
     setCurrentIndex(index);
   };
@@ -30,20 +42,18 @@ const Carousel = ({ imageUrls, alt, isFirst, onImageDoubleClick }) => {
     <div className={styles.carouselContainer}>
       <div
         className={styles.carouselTrack}
-        style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-      >
+        style={{ transform: `translateX(-${currentIndex * 100}%)` }}>
         {imageUrls.map((imageUrl, index) => (
           <div
             key={index}
             className={styles.carouselSlide}
-            onDoubleClick={handleDoubleClick}
-          >
+            onDoubleClick={handleDoubleClick}>
             <Image
               src={imageUrl}
               alt={alt}
               width={600}
               height={600}
-              loading={isFirst && index === 0 ? "eager" : "lazy"}
+              loading={isFirst && index === 0 ? 'eager' : 'lazy'}
             />
           </div>
         ))}
@@ -57,16 +67,16 @@ const Carousel = ({ imageUrls, alt, isFirst, onImageDoubleClick }) => {
           <button
             className={`${styles.carouselButton} ${styles.prev}`}
             onClick={() => goToSlide(currentIndex - 1)}
-            style={{ display: currentIndex === 0 ? "none" : "flex" }}
-          >
+            style={{ display: currentIndex === 0 ? 'none' : 'flex' }}>
             <FaChevronLeft />
           </button>
 
           <button
             className={`${styles.carouselButton} ${styles.next}`}
             onClick={() => goToSlide(currentIndex + 1)}
-            style={{ display: currentIndex === imageUrls.length - 1 ? "none" : "flex" }}
-          >
+            style={{
+              display: currentIndex === imageUrls.length - 1 ? 'none' : 'flex',
+            }}>
             <FaChevronRight />
           </button>
 
@@ -74,7 +84,7 @@ const Carousel = ({ imageUrls, alt, isFirst, onImageDoubleClick }) => {
             {imageUrls.map((_, index) => (
               <span
                 key={index}
-                className={`${styles.indicator} ${currentIndex === index ? styles.active : ""}`}
+                className={`${styles.indicator} ${currentIndex === index ? styles.active : ''}`}
                 onClick={() => goToSlide(index)}
               />
             ))}

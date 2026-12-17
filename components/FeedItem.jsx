@@ -1,12 +1,12 @@
 // ~/instagram-next/components/FeedItem.jsx
 import styles from "./FeedItem.module.scss";
-import Carousel from "./Carousel.jsx";
+import Carousel from "./Carousel.tsx";
 import FeedItemHeader from "./FeedItemHeader.jsx";
 import FeedItemActions from "./FeedItemActions.jsx";
 import FeedItemContent from "./FeedItemContent.tsx";
 import FeedItemComments from "./FeedItemComments.jsx";
 import CommentForm from "./CommentForm.jsx";
-import CommentArea from "./CommentArea.jsx";
+import CommentArea from "./CommentArea.tsx";
 import { useLikePost } from "@/hooks/useLikePost.js";
 
 const FeedItem = ({

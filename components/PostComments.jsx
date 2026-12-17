@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import styles from "./PostDetailModal.module.scss";
 import { timeAgo } from "../utils/timeAgo.js";
-import HashtagText from "./HashtagText.jsx";
+import HashtagText from "./HashtagText.tsx";
 import { useComments } from "@/hooks/useComments.js";
 import RootComment from "./RootComment.jsx";
 import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";

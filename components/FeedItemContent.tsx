@@ -2,12 +2,9 @@
 import Link from "next/link";
 import styles from "./FeedItem.module.scss";
 import FeedItemCaption from "./FeedItemCaption.tsx";
+import type { Post } from '@/types/post.ts';
 
-interface FeedItemContentProps {
-  username: string;
-  content: string;
-  createdAt: string;
-}
+type FeedItemContentProps = Pick<Post, 'username' | 'content' | 'createdAt'>;
 
 const FeedItemContent = ({
   username,

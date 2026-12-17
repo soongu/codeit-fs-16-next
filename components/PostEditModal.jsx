@@ -3,7 +3,7 @@ import { useState } from "react";
 import { FaXmark } from "react-icons/fa6";
 import styles from "./CreateFeedModal.module.scss";
 import CreateFeedHeader from "./CreateFeedHeader.jsx";
-import CreateFeedWrite from "./CreateFeedWrite.jsx";
+import CreateFeedWrite from "./CreateFeedWrite.tsx";
 import { ApiError } from "@/services/api.js";
 import { useMe } from "@/hooks/useMe.js";
 import { useUpdatePost } from "@/hooks/useUpdatePost.js";
