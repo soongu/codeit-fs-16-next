@@ -1,4 +1,4 @@
-// ~/instagram-next/app/(main)/not-found.js
+// ~/instagram-next/app/(main)/not-found.tsx
 import styles from "@/components/StatusMessage.module.scss";
 import profile from "@/components/ProfilePage.module.scss";
 

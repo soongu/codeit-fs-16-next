@@ -1,9 +1,14 @@
-// ~/instagram-next/components/FeedItemCaption.jsx
+// ~/instagram-next/components/FeedItemCaption.tsx
 import styles from "./FeedItem.module.scss";
 import { timeAgo } from "../utils/timeAgo.js";
 import HashtagText from "./HashtagText.jsx";
 
-const FeedItemCaption = ({ content, createdAt }) => {
+interface FeedItemCaptionProps {
+  content: string;
+  createdAt: string;
+}
+
+const FeedItemCaption = ({ content, createdAt }: FeedItemCaptionProps) => {
   return (
     <>
       <span className={styles.caption}>
