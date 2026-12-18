@@ -1,14 +1,14 @@
 // ~/instagram-next/components/CreateFeedModal.tsx
-import { useEffect, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { FaXmark } from "react-icons/fa6";
-import styles from "./CreateFeedModal.module.scss";
-import CreateFeedDiscard from "./CreateFeedDiscard.jsx";
-import CreateFeedHeader from "./CreateFeedHeader.jsx";
-import CreateFeedUpload from "./CreateFeedUpload.tsx";
-import CreateFeedWrite from "./CreateFeedWrite.tsx";
-import { postApi, uploadApi, ApiError } from "@/services/api.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useEffect, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { FaXmark } from 'react-icons/fa6';
+import styles from './CreateFeedModal.module.scss';
+import CreateFeedDiscard from './CreateFeedDiscard.jsx';
+import CreateFeedHeader from './CreateFeedHeader.jsx';
+import CreateFeedUpload from './CreateFeedUpload.tsx';
+import CreateFeedWrite from './CreateFeedWrite.tsx';
+import { postApi, uploadApi, ApiError } from '@/services/api.js';
+import { useUiStore } from '@/stores/useUiStore.ts';
 
 interface CreateFeedModalProps {
   onClose: () => void;

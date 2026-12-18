@@ -1,19 +1,18 @@
 // ~/instagram-next/components/CreateFeedUpload.tsx
-import { useRef, useState } from "react";
-import { FaImages } from "react-icons/fa6";
-import styles from "./CreateFeedModal.module.scss";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useRef, useState } from 'react';
+import { FaImages } from 'react-icons/fa6';
+import styles from './CreateFeedModal.module.scss';
+import { useUiStore } from '@/stores/useUiStore.ts';
 import type { ChangeEvent, DragEvent } from 'react';
 
 // 서버와 같은 규칙 — 한 번에 10장까지 · 한 장에 5MB까지 · 사진은 네 종류만 받는다.
 const MAX_FILES = 10;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 interface CreateFeedUploadProps {
   onFilesSelected: (files: File[]) => void;
 }
-
 
 // 만들기 모달의 단계 1 — 사진을 고르거나 끌어다 놓으면 그 파일들을 배열로 모달에 넘긴다.
 const CreateFeedUpload = ({ onFilesSelected }: CreateFeedUploadProps) => {

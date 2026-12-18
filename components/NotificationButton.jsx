@@ -1,11 +1,11 @@
 // ~/instagram-next/components/NotificationButton.jsx
-"use client";
+'use client';
 
-import { FaRegHeart } from "react-icons/fa6";
-import { useUiStore } from "@/stores/useUiStore.js";
-import { useMarkSeen } from "@/hooks/useMarkSeen.js";
-import NotificationBadge from "./NotificationBadge.jsx";
-import styles from "./Sidebar.module.scss";
+import { FaRegHeart } from 'react-icons/fa6';
+import { useUiStore } from '@/stores/useUiStore.ts';
+import { useMarkSeen } from '@/hooks/useMarkSeen.js';
+import NotificationBadge from './NotificationBadge.jsx';
+import styles from './Sidebar.module.scss';
 
 export default function NotificationButton() {
   const isOpen = useUiStore((state) => state.isNotificationOpen);
@@ -21,7 +21,10 @@ export default function NotificationButton() {
   };
 
   return (
-    <button type="button" className={styles.menuItem} onClick={handleClick}>
+    <button
+      type='button'
+      className={styles.menuItem}
+      onClick={handleClick}>
       <span className={styles.iconWrap}>
         <FaRegHeart size={24} />
         <NotificationBadge />

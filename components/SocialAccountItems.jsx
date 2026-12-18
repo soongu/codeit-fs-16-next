@@ -1,20 +1,20 @@
 // ~/instagram-next/components/SocialAccountItems.jsx
-"use client";
+'use client';
 
-import { usePathname } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FaGoogle } from "react-icons/fa";
-import { RiKakaoTalkFill } from "react-icons/ri";
-import { SiNaver } from "react-icons/si";
-import styles from "./Sidebar.module.scss";
-import { authApi, ApiError } from "@/services/api.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { usePathname } from 'next/navigation';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { FaGoogle } from 'react-icons/fa';
+import { RiKakaoTalkFill } from 'react-icons/ri';
+import { SiNaver } from 'react-icons/si';
+import styles from './Sidebar.module.scss';
+import { authApi, ApiError } from '@/services/api.js';
+import { useUiStore } from '@/stores/useUiStore.ts';
 
 // 메뉴에 그릴 제공자 셋 — 이 차례로 그린다.
 const PROVIDERS = [
-  { provider: "google", name: "Google", icon: <FaGoogle /> },
-  { provider: "kakao", name: "카카오", icon: <RiKakaoTalkFill /> },
-  { provider: "naver", name: "네이버", icon: <SiNaver /> },
+  { provider: 'google', name: 'Google', icon: <FaGoogle /> },
+  { provider: 'kakao', name: '카카오', icon: <RiKakaoTalkFill /> },
+  { provider: 'naver', name: '네이버', icon: <SiNaver /> },
 ];
 
 // «더 보기» 메뉴의 소셜 계정 항목 — 이어진 제공자는 «연결 끊기», 아닌 제공자는 «연결하기».
@@ -23,19 +23,30 @@ export default function SocialAccountItems({ onUnlink }) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const showToast = useUiStore((state) => state.showToast);
-  const { data } = useQuery({ queryKey: ["social-accounts"], queryFn: authApi.socialAccounts });
+  const { data } = useQuery({
+    queryKey: ['social-accounts'],
+    queryFn: authApi.socialAccounts,
+  });
 
   const { mutate: unlink } = useMutation({
     mutationFn: authApi.unlinkSocialAccount,
     onSuccess: (result, provider) => {
       // 메뉴는 이미 닫혀 있어서 이 목록을 보는 컴포넌트가 없다 — 그래도 지금 다시 받아 두게 refetchType 을 "all" 로 준다.
-      queryClient.invalidateQueries({ queryKey: ["social-accounts"], refetchType: "all" });
+      queryClient.invalidateQueries({
+        queryKey: ['social-accounts'],
+        refetchType: 'all',
+      });
       const { name } = PROVIDERS.find((item) => item.provider === provider);
       showToast(`${name} 계정 연결을 끊었어요`);
     },
     onError: (error) => {
       // 서버가 거절했으면(마지막 로그인 방법 등) 서버의 문장을 그대로 보여 준다.
-      showToast(error instanceof ApiError ? error.message : "연결을 끊지 못했어요. 다시 시도해 주세요.", "error");
+      showToast(
+        error instanceof ApiError
+          ? error.message
+          : '연결을 끊지 못했어요. 다시 시도해 주세요.',
+        'error',
+      );
     },
   });
 
@@ -54,20 +65,22 @@ export default function SocialAccountItems({ onUnlink }) {
         linked.includes(provider) ? (
           <button
             key={provider}
-            type="button"
+            type='button'
             className={styles.menuItem}
             onClick={() => {
               // 로그아웃처럼 메뉴부터 닫고 끊는다 — 결과는 알림으로 알려 준다.
               onUnlink();
               unlink(provider);
-            }}
-          >
+            }}>
             {icon}
             <span>{name} 연결 끊기</span>
           </button>
         ) : (
           // 연결하기는 요청이 아니라 이동이다 — 화면 전체가 제공자에게 갔다가 돌아온다. 그래서 a 로 그린다.
-          <a key={provider} href={`/api/v2/auth/${provider}/link?${query}`} className={styles.menuItem}>
+          <a
+            key={provider}
+            href={`/api/v2/auth/${provider}/link?${query}`}
+            className={styles.menuItem}>
             {icon}
             <span>{name} 연결하기</span>
           </a>

@@ -1,4 +1,4 @@
-// ~/instagram-next/components/ConversationList.jsx
+// ~/instagram-next/components/ConversationList.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -19,11 +19,11 @@ const TABS = [
 const ConversationList = () => {
   const router = useRouter();
   // 주소의 번호(/direct/t/7 의 7) - 고른 대화방을 표시하는 데 쓴다. 고르지 않았으면 undefined 다.
-  const { conversationId } = useParams();
+  const { conversationId } = useParams<{ conversationId?: string }>();
   const { data: me } = useMe();
   const { data, isPending, fetchNextPage, hasNextPage, isFetchingNextPage } = useConversations();
   const [activeTab, setActiveTab] = useState("primary");
-  const sentinelRef = useRef(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   // 목록 맨 아래 감지용 요소가 보이면 다음 20개를 받는다 - 팔로워 목록과 같은 방법이다.
   useEffect(() => {
@@ -52,11 +52,16 @@ const ConversationList = () => {
   return (
     <aside className={styles.container}>
       <header className={styles.header}>
-        <button type="button" className={styles.usernameButton}>
-          <span className={styles.username}>{me?.username ?? ""}</span>
+        <button
+          type='button'
+          className={styles.usernameButton}>
+          <span className={styles.username}>{me?.username ?? ''}</span>
           <span className={styles.caret}>▾</span>
         </button>
-        <button type="button" className={styles.composeButton} aria-label="새 메시지">
+        <button
+          type='button'
+          className={styles.composeButton}
+          aria-label='새 메시지'>
           <FaPenToSquare size={20} />
         </button>
       </header>
@@ -65,23 +70,29 @@ const ConversationList = () => {
         {TABS.map((tab) => (
           <button
             key={tab.key}
-            type="button"
-            className={`${styles.tab} ${activeTab === tab.key ? styles.tabActive : ""}`}
-            onClick={() => setActiveTab(tab.key)}
-          >
+            type='button'
+            className={`${styles.tab} ${activeTab === tab.key ? styles.tabActive : ''}`}
+            onClick={() => setActiveTab(tab.key)}>
             {tab.label}
           </button>
         ))}
       </nav>
 
       <div className={styles.search}>
-        <input type="text" placeholder="검색" className={styles.searchInput} disabled />
+        <input
+          type='text'
+          placeholder='검색'
+          className={styles.searchInput}
+          disabled
+        />
       </div>
 
       <div className={styles.listScroll}>
         {isPending ? (
           Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className={styles.skeletonItem}>
+            <div
+              key={i}
+              className={styles.skeletonItem}>
               <div className={styles.skeletonAvatar} />
               <div className={styles.skeletonText}>
                 <div className={styles.skeletonLine} />
@@ -89,7 +100,7 @@ const ConversationList = () => {
               </div>
             </div>
           ))
-        ) : activeTab !== "primary" ? (
+        ) : activeTab !== 'primary' ? (
           <div className={styles.emptyState}>준비 중입니다</div>
         ) : conversations.length === 0 ? (
           <div className={styles.emptyState}>대화방이 없습니다</div>
@@ -103,7 +114,12 @@ const ConversationList = () => {
                 onClick={() => router.push(`/direct/t/${c.id}`)}
               />
             ))}
-            {hasNextPage && <div ref={sentinelRef} className={styles.sentinel} />}
+            {hasNextPage && (
+              <div
+                ref={sentinelRef}
+                className={styles.sentinel}
+              />
+            )}
             {isFetchingNextPage && (
               <div className={styles.loadingMore}>
                 <div className={styles.spinner} />

@@ -2,7 +2,7 @@
 import "@/styles/global.scss";
 import QueryProvider from "@/components/QueryProvider.jsx";
 import CreateFeedModalRoot from "@/components/CreateFeedModalRoot.jsx";
-import GlobalToast from "@/components/GlobalToast.jsx";
+import GlobalToast from "@/components/GlobalToast.tsx";
 
 export const metadata = {
   metadataBase: new URL(process.env.SITE_URL),

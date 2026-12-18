@@ -1,31 +1,35 @@
 // ~/instagram-next/components/MessagePane.jsx
-"use client";
+'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { FaPhone, FaVideo, FaCircleInfo, FaChevronLeft } from "react-icons/fa6";
-import MessageBubble from "./MessageBubble.jsx";
-import DateDivider from "./DateDivider.jsx";
-import NewMessagesDivider from "./NewMessagesDivider.jsx";
-import TypingBubble from "./TypingBubble.jsx";
-import MessageInput from "./MessageInput.jsx";
-import styles from "./MessagePane.module.scss";
-import { useConversation } from "@/hooks/useConversation.js";
-import { useMessages, addMessage } from "@/hooks/useMessages.js";
-import { useMe } from "@/hooks/useMe.js";
-import { readConversation } from "@/hooks/useConversations.js";
-import { getSocket } from "@/services/socket.js";
-import { useUiStore } from "@/stores/useUiStore.js";
-import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+import { FaPhone, FaVideo, FaCircleInfo, FaChevronLeft } from 'react-icons/fa6';
+import MessageBubble from './MessageBubble.jsx';
+import DateDivider from './DateDivider.jsx';
+import NewMessagesDivider from './NewMessagesDivider.jsx';
+import TypingBubble from './TypingBubble.jsx';
+import MessageInput from './MessageInput.tsx';
+import styles from './MessagePane.module.scss';
+import { useConversation } from '@/hooks/useConversation.js';
+import { useMessages, addMessage } from '@/hooks/useMessages.js';
+import { useMe } from '@/hooks/useMe.js';
+import { readConversation } from '@/hooks/useConversations.js';
+import { getSocket } from '@/services/socket.js';
+import { useUiStore } from '@/stores/useUiStore.ts';
+import { DEFAULT_PROFILE_IMAGE } from '@/utils/profileImage.js';
 
 // 두 시각이 같은 날인가 - 이 컴퓨터의 시간대로 본다.
 const isSameDay = (a, b) => {
   if (!a || !b) return false;
   const da = new Date(a);
   const db = new Date(b);
-  return da.getFullYear() === db.getFullYear() && da.getMonth() === db.getMonth() && da.getDate() === db.getDate();
+  return (
+    da.getFullYear() === db.getFullYear() &&
+    da.getMonth() === db.getMonth() &&
+    da.getDate() === db.getDate()
+  );
 };
 
 // 같은 사람이 같은 날 잇달아 보낸 말풍선 묶음에서 이 말풍선의 자리 - single · first · middle · last
@@ -34,20 +38,28 @@ const computePosition = (messages, index) => {
   const prev = messages[index - 1];
   const next = messages[index + 1];
 
-  const sameAsPrev = prev && prev.senderId === cur.senderId && isSameDay(prev.createdAt, cur.createdAt);
-  const sameAsNext = next && next.senderId === cur.senderId && isSameDay(next.createdAt, cur.createdAt);
+  const sameAsPrev =
+    prev &&
+    prev.senderId === cur.senderId &&
+    isSameDay(prev.createdAt, cur.createdAt);
+  const sameAsNext =
+    next &&
+    next.senderId === cur.senderId &&
+    isSameDay(next.createdAt, cur.createdAt);
 
-  if (!sameAsPrev && !sameAsNext) return "single";
-  if (!sameAsPrev && sameAsNext) return "first";
-  if (sameAsPrev && sameAsNext) return "middle";
-  return "last";
+  if (!sameAsPrev && !sameAsNext) return 'single';
+  if (!sameAsPrev && sameAsNext) return 'first';
+  if (sameAsPrev && sameAsNext) return 'middle';
+  return 'last';
 };
 
 // 창을 연 순간 읽음으로 바뀐 메시지 가운데 가장 오래된 것의 번호 - 그 앞에 «New messages» 줄을 둔다.
 // 서버의 이력은 최신 먼저라, 상대가 보낸 메시지를 최신부터 readCount 개 세면 마지막 것이 가장 오래된 것이다.
 const firstNewMessageId = (data, readCount, myId) => {
   if (!data || readCount <= 0) return null;
-  const fromOther = data.pages.flatMap((page) => page.items).filter((m) => m.senderId !== myId);
+  const fromOther = data.pages
+    .flatMap((page) => page.items)
+    .filter((m) => m.senderId !== myId);
   return fromOther[Math.min(readCount, fromOther.length) - 1]?.id ?? null;
 };
 
@@ -59,7 +71,8 @@ const MessagePane = ({ conversationId }) => {
   // 상대가 누구인지는 왼쪽 목록에서 찾지 않고 이 방의 정보를 따로 받는다.
   const { data: conversation } = useConversation(conversationId);
   const { data: me } = useMe();
-  const { data, isPending, fetchNextPage, hasNextPage, isFetchingNextPage } = useMessages(conversationId);
+  const { data, isPending, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useMessages(conversationId);
   const scrollRef = useRef(null);
   const topSentinelRef = useRef(null);
   // 처음 받은 메시지를 그린 뒤 한 번만 맨 아래로 내린다 - 내렸는지를 기억해 둔다.
@@ -87,20 +100,25 @@ const MessagePane = ({ conversationId }) => {
       if (payload.conversationId !== conversationId) return;
       clearTimeout(timer);
       setIsOtherTyping(payload.typing);
-      if (payload.typing) timer = setTimeout(() => setIsOtherTyping(false), 5000);
+      if (payload.typing)
+        timer = setTimeout(() => setIsOtherTyping(false), 5000);
     };
     const handleMessage = (message) => {
-      if (message.conversationId !== conversationId || message.senderId === myId) return;
+      if (
+        message.conversationId !== conversationId ||
+        message.senderId === myId
+      )
+        return;
       clearTimeout(timer);
       setIsOtherTyping(false);
     };
 
-    socket.on("dm:typing", handleTyping);
-    socket.on("dm:message", handleMessage);
+    socket.on('dm:typing', handleTyping);
+    socket.on('dm:message', handleMessage);
 
     return () => {
-      socket.off("dm:typing", handleTyping);
-      socket.off("dm:message", handleMessage);
+      socket.off('dm:typing', handleTyping);
+      socket.off('dm:message', handleMessage);
       clearTimeout(timer);
       // 다른 방에 다녀오는 동안은 듣지 않으니 보이던 말풍선을 지워 둔다.
       setIsOtherTyping(false);
@@ -110,7 +128,8 @@ const MessagePane = ({ conversationId }) => {
   // 입력 중 말풍선이 뜨면 맨 아래를 보던 때만 내려 보이게 한다.
   useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (isOtherTyping && el !== null && atBottomRef.current) el.scrollTop = el.scrollHeight;
+    if (isOtherTyping && el !== null && atBottomRef.current)
+      el.scrollTop = el.scrollHeight;
   }, [isOtherTyping]);
 
   // 이력을 받으면 이 방을 읽음으로 한다 - 다른 방에 다녀와 창이 다시 보일 때도 다시 알린다.
@@ -122,8 +141,14 @@ const MessagePane = ({ conversationId }) => {
       .then((readCount) => {
         if (ignore) return;
         // 읽음으로 바뀐 것이 없으면 줄도 없다.
-        const myId = queryClient.getQueryData(["me"])?.id;
-        setNewMessageId(firstNewMessageId(queryClient.getQueryData(["messages", conversationId]), readCount, myId));
+        const myId = queryClient.getQueryData(['me'])?.id;
+        setNewMessageId(
+          firstNewMessageId(
+            queryClient.getQueryData(['messages', conversationId]),
+            readCount,
+            myId,
+          ),
+        );
       })
       .catch(() => {});
 
@@ -139,7 +164,8 @@ const MessagePane = ({ conversationId }) => {
 
     // 아래에 새 메시지가 붙었고 맨 아래를 보고 있었으면 같이 내린다. 위로 올려 옛 메시지를 읽던 중이면 그대로 둔다.
     const newestId = data?.pages[0]?.items[0]?.id ?? null;
-    const added = newestIdRef.current !== null && newestId !== newestIdRef.current;
+    const added =
+      newestIdRef.current !== null && newestId !== newestIdRef.current;
     newestIdRef.current = newestId;
     if (added && atBottomRef.current) {
       el.scrollTop = el.scrollHeight;
@@ -182,7 +208,10 @@ const MessagePane = ({ conversationId }) => {
       (entries) => {
         if (entries[0].isIntersecting) {
           // 받기 직전의 높이와 위치를 기억해 둔다.
-          beforePrependRef.current = { scrollHeight: root.scrollHeight, scrollTop: root.scrollTop };
+          beforePrependRef.current = {
+            scrollHeight: root.scrollHeight,
+            scrollTop: root.scrollTop,
+          };
           fetchNextPage();
         }
       },
@@ -196,9 +225,9 @@ const MessagePane = ({ conversationId }) => {
 
   // 메시지 보내기 - 실시간 연결로 dm:send 를 보내고, 결과(ack)가 오면 그 메시지를 창의 맨 아래에 붙인다.
   const handleSend = (text) => {
-    getSocket().emit("dm:send", { conversationId, content: text }, (result) => {
+    getSocket().emit('dm:send', { conversationId, content: text }, (result) => {
       if (result.error) {
-        showToast(result.error.message, "error");
+        showToast(result.error.message, 'error');
         return;
       }
 
@@ -221,7 +250,10 @@ const MessagePane = ({ conversationId }) => {
   const { otherUser } = conversation;
   // 가장 최근 메시지가 내 것이고 상대가 읽었으면 그 아래에 «읽음» 을 둔다.
   const lastMessage = messages.at(-1);
-  const seen = lastMessage !== undefined && lastMessage.senderId === me?.id && lastMessage.isRead;
+  const seen =
+    lastMessage !== undefined &&
+    lastMessage.senderId === me?.id &&
+    lastMessage.isRead;
 
   return (
     <section className={styles.pane}>
@@ -229,11 +261,10 @@ const MessagePane = ({ conversationId }) => {
         <div className={styles.headerUser}>
           {/* 좁은 화면에서만 보이는 버튼 - 목록으로 돌아간다. */}
           <button
-            type="button"
+            type='button'
             className={styles.backButton}
-            onClick={() => router.push("/direct/inbox")}
-            aria-label="대화방 목록으로"
-          >
+            onClick={() => router.push('/direct/inbox')}
+            aria-label='대화방 목록으로'>
             <FaChevronLeft size={20} />
           </button>
           <Image
@@ -242,21 +273,32 @@ const MessagePane = ({ conversationId }) => {
             width={44}
             height={44}
             className={styles.headerAvatar}
-            loading="eager"
+            loading='eager'
           />
           <div className={styles.headerText}>
-            <div className={styles.headerName}>{otherUser.name ?? otherUser.username}</div>
+            <div className={styles.headerName}>
+              {otherUser.name ?? otherUser.username}
+            </div>
             <div className={styles.headerUsername}>{otherUser.username}</div>
           </div>
         </div>
         <div className={styles.headerActions}>
-          <button type="button" className={styles.headerIcon} aria-label="음성 통화">
+          <button
+            type='button'
+            className={styles.headerIcon}
+            aria-label='음성 통화'>
             <FaPhone size={22} />
           </button>
-          <button type="button" className={styles.headerIcon} aria-label="영상 통화">
+          <button
+            type='button'
+            className={styles.headerIcon}
+            aria-label='영상 통화'>
             <FaVideo size={22} />
           </button>
-          <button type="button" className={styles.headerIcon} aria-label="정보">
+          <button
+            type='button'
+            className={styles.headerIcon}
+            aria-label='정보'>
             <FaCircleInfo size={22} />
           </button>
         </div>
@@ -268,10 +310,15 @@ const MessagePane = ({ conversationId }) => {
         onScroll={(e) => {
           const el = e.currentTarget;
           // 맨 아래까지 남은 거리가 거의 없으면 맨 아래를 보고 있는 것이다.
-          atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
-        }}
-      >
-        {hasNextPage && <div ref={topSentinelRef} className={styles.topSentinel} />}
+          atBottomRef.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+        }}>
+        {hasNextPage && (
+          <div
+            ref={topSentinelRef}
+            className={styles.topSentinel}
+          />
+        )}
 
         {isFetchingNextPage && (
           <div className={styles.loadingOlder}>
@@ -284,7 +331,9 @@ const MessagePane = ({ conversationId }) => {
             <div className={styles.spinner} />
           </div>
         ) : messages.length === 0 ? (
-          <div className={styles.empty}>아직 메시지가 없습니다. 대화를 시작해 보세요!</div>
+          <div className={styles.empty}>
+            아직 메시지가 없습니다. 대화를 시작해 보세요!
+          </div>
         ) : (
           messages.map((m, idx) => {
             const isMine = m.senderId === me?.id;
@@ -293,7 +342,8 @@ const MessagePane = ({ conversationId }) => {
             const showDate = !prev || !isSameDay(prev.createdAt, m.createdAt);
             const position = computePosition(messages, idx);
             // 상대 사진은 묶음의 마지막 말풍선 옆에만 둔다.
-            const showAvatar = !isMine && position !== "first" && position !== "middle";
+            const showAvatar =
+              !isMine && position !== 'first' && position !== 'middle';
 
             return (
               <div key={m.id}>
@@ -312,12 +362,25 @@ const MessagePane = ({ conversationId }) => {
         )}
 
         {/* 인스타그램의 Seen 과 같은 줄이다 - 날짜 줄과 같은 글자 크기와 색을 쓴다. */}
-        {seen && <div style={{ textAlign: "right", padding: "0 16px", fontSize: 12, color: "#737373" }}>읽음</div>}
+        {seen && (
+          <div
+            style={{
+              textAlign: 'right',
+              padding: '0 16px',
+              fontSize: 12,
+              color: '#737373',
+            }}>
+            읽음
+          </div>
+        )}
 
         {isOtherTyping && <TypingBubble avatarUrl={otherUser.profileImage} />}
       </div>
 
-      <MessageInput onSend={handleSend} conversationId={conversationId} />
+      <MessageInput
+        onSend={handleSend}
+        conversationId={conversationId}
+      />
     </section>
   );
 };

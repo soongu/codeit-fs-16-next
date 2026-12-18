@@ -1,16 +1,16 @@
 // ~/instagram-next/components/ProfileHeader.jsx
-"use client";
+'use client';
 
-import { useState } from "react";
-import styles from "./ProfilePage.module.scss";
-import status from "./StatusMessage.module.scss";
-import ProfileImage from "./ProfileImage.jsx";
-import FollowModal from "./FollowModal.jsx";
-import { useProfile } from "@/hooks/useProfile.js";
-import { useMe } from "@/hooks/useMe.js";
-import { useFollow } from "@/hooks/useFollow.js";
-import { useOpenConversation } from "@/hooks/useOpenConversation.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useState } from 'react';
+import styles from './ProfilePage.module.scss';
+import status from './StatusMessage.module.scss';
+import ProfileImage from './ProfileImage.jsx';
+import FollowModal from './FollowModal.jsx';
+import { useProfile } from '@/hooks/useProfile.js';
+import { useMe } from '@/hooks/useMe.js';
+import { useFollow } from '@/hooks/useFollow.js';
+import { useOpenConversation } from '@/hooks/useOpenConversation.js';
+import { useUiStore } from '@/stores/useUiStore.ts';
 
 // 프로필 헤더 - 사진 · 사용자 이름 · 세 숫자(게시물 · 팔로워 · 팔로우) · 이름을 서버에서 받아 그린다.
 const ProfileHeader = ({ username }) => {
@@ -42,7 +42,11 @@ const ProfileHeader = ({ username }) => {
     <>
       <header className={styles.profileHeader}>
         {/* 내 프로필일 때만 사진을 눌러 바꿀 수 있다. */}
-        <ProfileImage imageUrl={profile.profileImage} username={profile.username} editable={editable} />
+        <ProfileImage
+          imageUrl={profile.profileImage}
+          username={profile.username}
+          editable={editable}
+        />
 
         <div className={styles.profileInfo}>
           <div className={styles.profileActions}>
@@ -51,21 +55,19 @@ const ProfileHeader = ({ username }) => {
             {me && !editable && (
               <div className={styles.actionButtons}>
                 <button
-                  className={`${styles.followButton} ${profile.isFollowing ? styles.following : ""}`}
+                  className={`${styles.followButton} ${profile.isFollowing ? styles.following : ''}`}
                   onClick={() => follow.mutate(!profile.isFollowing)}
-                  disabled={follow.isPending}
-                >
-                  {profile.isFollowing ? "팔로잉" : "팔로우"}
+                  disabled={follow.isPending}>
+                  {profile.isFollowing ? '팔로잉' : '팔로우'}
                 </button>
                 <button
                   className={styles.messageButton}
                   onClick={() =>
                     openConversation.mutate(profile.username, {
-                      onError: (error) => showToast(error.message, "error"),
+                      onError: (error) => showToast(error.message, 'error'),
                     })
                   }
-                  disabled={openConversation.isPending}
-                >
+                  disabled={openConversation.isPending}>
                   메시지 보내기
                 </button>
               </div>
@@ -74,14 +76,25 @@ const ProfileHeader = ({ username }) => {
 
           <ul className={styles.profileStats}>
             <li>
-              게시물 <span className={styles.statsNumber}>{profile.postCount}</span>
+              게시물{' '}
+              <span className={styles.statsNumber}>{profile.postCount}</span>
             </li>
             {/* 숫자를 누르면 그 목록을 모달로 연다. */}
-            <li onClick={() => setOpenList("followers")} style={{ cursor: "pointer" }}>
-              팔로워 <span className={styles.statsNumber}>{profile.followerCount}</span>
+            <li
+              onClick={() => setOpenList('followers')}
+              style={{ cursor: 'pointer' }}>
+              팔로워{' '}
+              <span className={styles.statsNumber}>
+                {profile.followerCount}
+              </span>
             </li>
-            <li onClick={() => setOpenList("following")} style={{ cursor: "pointer" }}>
-              팔로우 <span className={styles.statsNumber}>{profile.followingCount}</span>
+            <li
+              onClick={() => setOpenList('following')}
+              style={{ cursor: 'pointer' }}>
+              팔로우{' '}
+              <span className={styles.statsNumber}>
+                {profile.followingCount}
+              </span>
             </li>
           </ul>
 
@@ -90,7 +103,13 @@ const ProfileHeader = ({ username }) => {
           </div>
         </div>
       </header>
-      {openList && <FollowModal username={profile.username} list={openList} onClose={() => setOpenList(null)} />}
+      {openList && (
+        <FollowModal
+          username={profile.username}
+          list={openList}
+          onClose={() => setOpenList(null)}
+        />
+      )}
     </>
   );
 };

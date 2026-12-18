@@ -1,8 +1,8 @@
 // ~/instagram-next/components/CreateFeedModalRoot.jsx
-"use client";
+'use client';
 
-import { useUiStore } from "@/stores/useUiStore.js";
-import CreateFeedModal from "./CreateFeedModal.tsx";
+import { useUiStore } from '@/stores/useUiStore.ts';
+import CreateFeedModal from './CreateFeedModal.tsx';
 
 export default function CreateFeedModalRoot() {
   const isOpen = useUiStore((state) => state.isCreateFeedOpen);
