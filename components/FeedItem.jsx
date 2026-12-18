@@ -5,7 +5,7 @@ import FeedItemHeader from "./FeedItemHeader.jsx";
 import FeedItemActions from "./FeedItemActions.jsx";
 import FeedItemContent from "./FeedItemContent.tsx";
 import FeedItemComments from "./FeedItemComments.jsx";
-import CommentForm from "./CommentForm.jsx";
+import CommentForm from "./CommentForm.tsx";
 import CommentArea from "./CommentArea.tsx";
 import { useLikePost } from "@/hooks/useLikePost.js";
 

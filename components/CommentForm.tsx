@@ -2,12 +2,18 @@
 import { useState } from 'react';
 import styles from './FeedItem.module.scss';
 import { ApiError } from '@/services/api.js';
-import { useAddComment } from '@/hooks/useAddComment.js';
+import { useAddComment } from '@/hooks/useAddComment.ts';
 import { useUiStore } from '@/stores/useUiStore.ts';
+import type { SubmitEvent } from 'react';
+
+interface CommentFormProps {
+  postId: number;
+  viewerId: number | undefined;
+}
 
 // 피드 카드와 상세 모달이 함께 쓰는 댓글 입력창이다. 어느 게시물에 달지는 postId 로 받는다.
 // viewerId 는 지금 보는 사람이다. 댓글 수를 바꿀 캐시의 키를 맞추는 데 쓴다.
-const CommentForm = ({ postId, viewerId }) => {
+const CommentForm = ({ postId, viewerId }: CommentFormProps) => {
   const [content, setContent] = useState('');
   const { mutate, isPending } = useAddComment(viewerId);
   const showToast = useUiStore((state) => state.showToast);
@@ -15,7 +21,7 @@ const CommentForm = ({ postId, viewerId }) => {
   // 앞뒤 공백을 뗀 글이 비었거나 보내는 중이면 «게시» 를 누를 수 없다.
   const canSubmit = content.trim() !== '' && !isPending;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     mutate(

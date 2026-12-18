@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import styles from './PostDetailModal.module.scss';
 import { ApiError } from '@/services/api.js';
-import { useAddComment } from '@/hooks/useAddComment.js';
+import { useAddComment } from '@/hooks/useAddComment.ts';
 import { useUiStore } from '@/stores/useUiStore.ts';
 
 // 원댓글 아래에 여는 답글 입력창이다. 답글은 늘 원댓글(rootId)에 단다.

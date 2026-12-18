@@ -1,8 +1,8 @@
 // ~/instagram-next/hooks/useDeleteComment.js
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { commentApi, ApiError } from "@/services/api.js";
-import { changePost, changeDetail } from "@/hooks/useLikePost.js";
-import { changeComment } from "@/hooks/useComments.js";
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { commentApi, ApiError } from '@/services/api.js';
+import { changePost, changeDetail } from '@/hooks/useLikePost.js';
+import { changeComment } from '@/hooks/useComments.ts';
 
 // 받아 둔 댓글 페이지들에서 그 댓글만 뺀 새 데이터를 만든다. 받아 둔 목록이 없으면 그대로 둔다. 답글 목록에도 쓴다.
 function removeFromPages(data, commentId) {
@@ -38,30 +38,40 @@ export function useDeleteComment(userId) {
     onSuccess: async (result, { postId, commentId, parentId }) => {
       if (parentId === undefined) {
         // 받아 둔 목록에서 그 댓글을 뺀다.
-        queryClient.setQueryData(["comments", postId], (data) => removeFromPages(data, commentId));
+        queryClient.setQueryData(['comments', postId], (data) =>
+          removeFromPages(data, commentId),
+        );
         // 서버는 원댓글을 지울 때 그 답글도 함께 지운다. 받아 둔 그 원댓글의 답글 목록도 버린다.
-        queryClient.removeQueries({ queryKey: ["replies", postId, commentId] });
+        queryClient.removeQueries({ queryKey: ['replies', postId, commentId] });
       } else {
         // 답글이면 그 원댓글의 답글 목록에서 빼고 원댓글 줄의 답글 수를 하나 내린다.
-        queryClient.setQueryData(["replies", postId, parentId], (data) => removeFromPages(data, commentId));
-        queryClient.setQueryData(["comments", postId], (data) =>
-          changeComment(data, parentId, (root) => ({ replyCount: root.replyCount - 1 })),
+        queryClient.setQueryData(['replies', postId, parentId], (data) =>
+          removeFromPages(data, commentId),
+        );
+        queryClient.setQueryData(['comments', postId], (data) =>
+          changeComment(data, parentId, (root) => ({
+            replyCount: root.replyCount - 1,
+          })),
         );
       }
 
       // 이미 지워져 있었으면 지금 댓글 수를 모른다. 두 캐시를 서버에서 다시 받는다.
       if (result === null) {
         await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["posts", userId] }),
-          queryClient.invalidateQueries({ queryKey: ["post", postId, userId] }),
+          queryClient.invalidateQueries({ queryKey: ['posts', userId] }),
+          queryClient.invalidateQueries({ queryKey: ['post', postId, userId] }),
         ]);
         return;
       }
 
       // 지웠으면 서버가 센 commentCount 로 두 캐시의 그 게시물을 바꾼다.
       const { commentCount } = result;
-      queryClient.setQueryData(["posts", userId], (data) => changePost(data, postId, () => ({ commentCount })));
-      queryClient.setQueryData(["post", postId, userId], (post) => changeDetail(post, () => ({ commentCount })));
+      queryClient.setQueryData(['posts', userId], (data) =>
+        changePost(data, postId, () => ({ commentCount })),
+      );
+      queryClient.setQueryData(['post', postId, userId], (post) =>
+        changeDetail(post, () => ({ commentCount })),
+      );
     },
   });
 }
